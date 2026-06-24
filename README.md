@@ -1,70 +1,202 @@
-# Getting Started with Create React App
+# EventHub — Event Registration System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A web application for managing events and registrations, built with
+React 19. It consists of two portals: an **Employee Portal** for staff
+to create and manage events, and a **Public Portal** for the general
+public to browse and register for events.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+### Employee Portal
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Create Event** — add a new event with name, date & time, address,
+  registration deadline, handler, and capacity
+- **Edit Event** — update any event's details at any time
+- **Manage Events** — view all events in a table with live status
+  badges (Open / Closed / Full) and summary statistics
+- **Registration Reports** — drill into any event to see the full list
+  of registrants with their name, email, phone, and registration time
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Public Portal
 
-### `npm test`
+- **Browse Events** — view all events or filter to only those open for
+  registration
+- **Register** — submit name, email, and optional phone number; the
+  system prevents duplicate registrations per email per event
+- **Live availability** — spot count and status update in real time as
+  registrations come in
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Registration Rules
 
-### `npm run build`
+An event is open for registration when **both** of the following are
+true:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- The registration deadline has not passed
+- The capacity limit has not been reached
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Tech Stack
 
-### `npm run eject`
+| Layer    | Technology                        |
+| -------- | --------------------------------- |
+| Frontend | React 19, CSS custom properties   |
+| Backend  | NestJS 10, TypeORM 0.3            |
+| Database | SQLite via `better-sqlite3` (dev) |
+| State    | React Context + `useState`        |
+| Tooling  | Create React App, NestJS CLI      |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project Structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```
+event-registration-system/
+├── src/                          # React frontend
+│   ├── contexts/
+│   │   └── AppContext.js         # Global state (localStorage)
+│   ├── components/
+│   │   ├── employee/
+│   │   │   ├── EmployeePortal.js
+│   │   │   ├── CreateEventForm.js
+│   │   │   └── EventReports.js
+│   │   └── public/
+│   │       ├── PublicPortal.js
+│   │       ├── EventCard.js
+│   │       └── RegistrationModal.js
+│   ├── App.js
+│   └── App.css
+└── backend/                      # NestJS backend
+    └── src/
+        ├── events/
+        │   ├── dto/              # create-event, update-event
+        │   ├── event.entity.ts
+        │   ├── events.controller.ts
+        │   ├── events.service.ts
+        │   └── events.module.ts
+        ├── registrations/
+        │   ├── dto/              # create-registration
+        │   ├── registration.entity.ts
+        │   ├── registrations.controller.ts
+        │   ├── registrations.service.ts
+        │   └── registrations.module.ts
+        ├── app.module.ts
+        └── main.ts
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+## Getting Started
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Prerequisites
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Node.js 18+
+- npm
 
-### Code Splitting
+### Frontend
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```bash
+npm install
+npm start
+```
 
-### Analyzing the Bundle Size
+Opens at [http://localhost:3000](http://localhost:3000). Currently
+uses `localStorage` — see **Connecting Frontend to Backend** below to
+switch to the API.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### Backend
 
-### Making a Progressive Web App
+```bash
+cd backend
+npm install
+npm run start:dev
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Runs at [http://localhost:4000](http://localhost:4000). A `data.sqlite`
+file is created automatically on first run.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## API Reference
 
-### Deployment
+Base URL: `http://localhost:4000`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Events
 
-### `npm run build` fails to minify
+| Method   | Path          | Description                                |
+| -------- | ------------- | ------------------------------------------ |
+| `GET`    | `/events`     | List all events (with `registrationCount`) |
+| `GET`    | `/events/:id` | Get one event with full registrations      |
+| `POST`   | `/events`     | Create an event                            |
+| `PATCH`  | `/events/:id` | Update an event                            |
+| `DELETE` | `/events/:id` | Delete an event                            |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+**Event body fields:**
+
+```json
+{
+  "name": "Annual Tech Conference",
+  "dateTime": "2026-09-15T09:00:00.000Z",
+  "address": "Suntec City, Singapore",
+  "registrationDeadline": "2026-09-10T23:59:00.000Z",
+  "handler": "Jane Smith",
+  "capacity": 200
+}
+```
+
+### Registrations
+
+| Method   | Path                             | Description                |
+| -------- | -------------------------------- | -------------------------- |
+| `GET`    | `/events/:eventId/registrations` | List registrants for event |
+| `POST`   | `/events/:eventId/registrations` | Register for event         |
+| `DELETE` | `/registrations/:id`             | Cancel a registration      |
+
+**Registration body fields:**
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+65 9123 4567"
+}
+```
+
+**Business rules enforced by the API:**
+
+- `400` if registration deadline has passed
+- `400` if event is at full capacity
+- `409` if the email is already registered for the event
+- `404` if the event or registration ID does not exist
+
+---
+
+## Connecting Frontend to Backend
+
+The frontend currently reads and writes directly to `localStorage`.
+To connect it to the backend, replace the functions in
+`src/contexts/AppContext.js` (`createEvent`, `updateEvent`,
+`registerForEvent`, etc.) with `fetch` calls to the API endpoints
+above.
+
+---
+
+## POC Gaps
+
+This prototype omits the following for a production-ready POC:
+
+- **Authentication** — the Employee Portal is open to anyone; a
+  login system with role-based access (employee vs. admin) is needed
+- **Database** — replace SQLite with a production database (e.g.
+  PostgreSQL) so data persists reliably across deployments
+- **Email notifications** — send confirmation emails to registrants
+  and reminder emails ahead of the event date
+- **Delete event** — ability to cancel or remove events, with handling
+  for existing registrations
+- **Cancel registration** — allow registrants to withdraw before the
+  deadline
+- **Input sanitisation & rate limiting** — server-side validation and
+  protection against spam registrations
+- **Export** — download the registrant list as CSV for offline use
